@@ -32,8 +32,8 @@ public class Gui extends JFrame {
 		menuArchivo.add(itemSalir);
 
 		JMenu menuNavegacion = new JMenu("Navegación");
-		JMenuItem itemBoveda = new JMenuItem("");
-		JMenuItem itemGenerador = new JMenuItem("");
+		JMenuItem itemBoveda = new JMenuItem("Ver Bóveda");
+		JMenuItem itemGenerador = new JMenuItem("Generador");
 		menuNavegacion.add(itemBoveda);
 		menuNavegacion.add(itemGenerador);
 
@@ -64,6 +64,21 @@ public class Gui extends JFrame {
 
 		cardLayout = new CardLayout();
 		panelCenterContainer = new JPanel(cardLayout);
+		
+		// PANTALLA DE LOGIN
+		
+		JPanel panelLogin = new JPanel(new GridBagLayout());                        
+		JPanel cajaLogin = new JPanel(new GridLayout(3, 1, 10, 10));                
+		cajaLogin.setBorder(BorderFactory.createTitledBorder("Inicio de Sesión"));  
+
+		cajaLogin.add(new JLabel("Introduce tu Contraseña Maestra:"));              
+		JPasswordField txtMasterPass = new JPasswordField(20);                      
+		cajaLogin.add(txtMasterPass);                                               
+		JButton btnDesbloquear = new JButton("Desbloquear");                      
+		cajaLogin.add(btnDesbloquear);                                        
+
+		panelLogin.add(cajaLogin);                                                
+		getRootPane().setDefaultButton(btnDesbloquear); // Entrar con tecla Enter
 
 		// Formulario de generación y creación de contraseñas
 		
@@ -156,6 +171,7 @@ public class Gui extends JFrame {
 		panelBoveda.add(panelAccionesBovedaBottom, BorderLayout.SOUTH);
 		// ==========================================
 
+		panelCenterContainer.add(panelLogin, "MENU_LOGIN");
 		panelCenterContainer.add(panelGenerador, "MENU_GENERADOR");
 		panelCenterContainer.add(panelBoveda, "MENU_BOVEDA");
 		add(panelCenterContainer, BorderLayout.CENTER);
@@ -172,6 +188,19 @@ public class Gui extends JFrame {
 		panelBottom.add(textoSlider);
 		panelBottom.add(gestorDificultad);
 		add(panelBottom, BorderLayout.SOUTH);
+		
+		// Ocultar barras mientras esté en el Login
+		menuBar.setVisible(false);                                  
+		panelTop.setVisible(false);                                 
+		panelBottom.setVisible(false);                             
+
+		// Evento para desbloquear y eliminar el Login
+		btnDesbloquear.addActionListener(e -> {                    
+			panelCenterContainer.remove(panelLogin);               
+			menuBar.setVisible(true);                              
+			panelTop.setVisible(true);                          
+			activarVistaGenerador(panelBottom);                    
+				});
 
 		// Programación de eventos de interfaz mediante lambdas
 		btnGenerador.addActionListener(e -> activarVistaGenerador(panelBottom));
