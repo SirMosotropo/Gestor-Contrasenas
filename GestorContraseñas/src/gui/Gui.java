@@ -147,15 +147,7 @@ public class Gui extends JFrame {
 		panelBoveda.add(panelAccionesBovedaTop, BorderLayout.NORTH);
 
 		// --- TABLA ORIGINAL ---
-		String[] columnas = {"Servicio / Sitio", "Usuario / Email", "Contraseña"};
-		Object[][] datosEjemplo = {
-				{"Google", "usuario@gmail.com", "••••••••"},
-				{"GitHub", "dev_user", "••••••••"},
-				{"Universidad", "estudiante@edu.es", "••••••••"}
-		};
-
-		// Uso de JTable y DefaultTableModel alojado en JScrollPane
-		DefaultTableModel modeloTabla = new DefaultTableModel(datosEjemplo, columnas);
+		GestorContrasenaTableModel modeloTabla = new GestorContrasenaTableModel();
 		JTable tablaBoveda = new JTable(modeloTabla);
 		JScrollPane scrollTabla = new JScrollPane(tablaBoveda);
 		panelBoveda.add(scrollTabla, BorderLayout.CENTER);
