@@ -13,7 +13,6 @@ public class GestorContrasenaTableModel extends AbstractTableModel {
 	private final String[] columnas = {"Servicio / Sitio", "Usuario / Email", "Contraseña"};
 
 	// Cada fila es un Object[] {servicio, usuario, contraseña}
-	// (mismo formato que devuelve GestorBD.obtenerContrasenas())
 	private final List<Object[]> datos = new ArrayList<>();
 
 	public GestorContrasenaTableModel() {
