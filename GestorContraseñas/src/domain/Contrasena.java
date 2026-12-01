@@ -7,7 +7,10 @@ public class Contrasena {
 	private String password;                 // Ej: 1234
 	private SeguridadContrasena seguridad;
 
-
+	// Constructor para contraseñas NUEVAS (todavía no tienen id, lo asigna la BD)
+	public Contrasena(String servicio, String usuario, String password, SeguridadContrasena seguridad) {
+		this(-1, servicio, usuario, password, seguridad);
+	}
 	public Contrasena(int id, String servicio, String usuario, String password, SeguridadContrasena seguridad) {
 		this.id = id;
 		this.servicio = servicio;

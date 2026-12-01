@@ -55,7 +55,7 @@ public class GestorBD {
 			pstmt.setString(1, c.getServicio());
 			pstmt.setString(2, c.getUsuario());
 			pstmt.setString(3, c.getPassword());
-			pstmt.setString(4, c.getSeguridadContrasena() == null ? null : c.getSeguridadContrasena().name());
+			pstmt.setString(4, c.getSeguridad() == null ? null : c.getSeguridad().name());
 			pstmt.executeUpdate();
 
 			// Recuperamos el id que ha generado la BD y se lo ponemos al objeto
@@ -121,7 +121,7 @@ public class GestorBD {
 			pstmt.setString(1, c.getServicio());
 			pstmt.setString(2, c.getUsuario());
 			pstmt.setString(3, c.getPassword());
-			pstmt.setString(4, c.getSeguridadContrasena() == null ? null : c.getSeguridadContrasena().name());
+			pstmt.setString(4, c.getSeguridad() == null ? null : c.getSeguridad().name());
 			pstmt.setInt(5, c.getId());
 			return pstmt.executeUpdate() > 0;
 		} catch (SQLException e) {

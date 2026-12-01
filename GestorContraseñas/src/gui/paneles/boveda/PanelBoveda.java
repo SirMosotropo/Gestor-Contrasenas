@@ -82,7 +82,7 @@ public class PanelBoveda extends JPanel {
 	                if (valorColumna instanceof Contrasena) {
 	                    Contrasena contrasena = (Contrasena) valorColumna;
 
-	                    if (contrasena.getSeguridadContrasena() != null) {
+	                   /*  if (contrasena.getSeguridadContrasena() != null) {
 	                        switch (contrasena.getSeguridadContrasena()) {
 	                            case SeguridadContrasena.DEBIL:setForeground(Color.RED);break;
 	                            case SeguridadContrasena.MEDIA:setForeground(Color.YELLOW); break;
@@ -91,7 +91,7 @@ public class PanelBoveda extends JPanel {
 	                        }
 	                    } else {
 	                        setForeground(table.getForeground());
-	                    }
+	                    }*/
 	                } else {
 	                    setForeground(table.getForeground());
 	                }
