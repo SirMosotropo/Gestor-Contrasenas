@@ -212,10 +212,5 @@ public class Gui extends JFrame {
 		panelBottom.setVisible(false);
 	}
 
-	public static void main(String[] args) {
-		SwingUtilities.invokeLater(() -> {
-			Gui ventana = new Gui();
-			ventana.setVisible(true);
-		});
+
 	}
-}

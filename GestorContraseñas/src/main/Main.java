@@ -1,6 +1,8 @@
-package gui;
+package main;
 
 import javax.swing.SwingUtilities;
+
+import gui.Gui;
 
 public class Main {
 
