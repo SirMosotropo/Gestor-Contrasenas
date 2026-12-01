@@ -1,12 +1,12 @@
-package gui;
+package bd;
 
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-// Este fichero no hace nada de momento, no  hay llamadas en GUI.java
+// Este fichero no hace nada de momento, no hay llamadas desde la interfaz
 // Clase provisional para la gestión de la base de datos SQLite de la aplicación Javault.
- 
+
 public class GestorBD {
 
     // Cadena de conexión JDBC para SQLite (creará el archivo 'javault.db' automáticamente)

@@ -1,16 +1,19 @@
-package gui;
+package gui.modelos;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import javax.swing.table.AbstractTableModel;
 
-public class GestorContrasenaTableModel extends AbstractTableModel{
-	
+// Modelo de datos de la JTable de la bóveda
+public class GestorContrasenaTableModel extends AbstractTableModel {
+
 	private static final long serialVersionUID = 1L;
 
 	private final String[] columnas = {"Servicio / Sitio", "Usuario / Email", "Contraseña"};
 
+	// Cada fila es un Object[] {servicio, usuario, contraseña}
+	// (mismo formato que devuelve GestorBD.obtenerContrasenas())
 	private final List<Object[]> datos = new ArrayList<>();
 
 	public GestorContrasenaTableModel() {
@@ -19,16 +22,14 @@ public class GestorContrasenaTableModel extends AbstractTableModel{
 		datos.add(new Object[] {"GitHub", "dev_user", "••••••••"});
 		datos.add(new Object[] {"Universidad", "estudiante@edu.es", "••••••••"});
 	}
-	
+
 	@Override
 	public int getRowCount() {
-		// TODO Auto-generated method stub
 		return datos.size();
 	}
 
 	@Override
 	public int getColumnCount() {
-		// TODO Auto-generated method stub
 		return columnas.length;
 	}
 
@@ -42,8 +43,8 @@ public class GestorContrasenaTableModel extends AbstractTableModel{
 		default: return null;
 		}
 	}
-	
-	//Cambia las cabeceras de las columnas de A,B,C por sus nombres correctos.
+
+	// Cambia las cabeceras de las columnas de A,B,C por sus nombres correctos.
 	@Override
 	public String getColumnName(int column) {
 		return columnas[column];
@@ -53,7 +54,7 @@ public class GestorContrasenaTableModel extends AbstractTableModel{
 	public Class<?> getColumnClass(int columnIndex) {
 		return String.class;
 	}
-	
+
 	@Override
 	public boolean isCellEditable(int rowIndex, int columnIndex) {
 		return false;
