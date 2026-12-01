@@ -3,6 +3,9 @@ package gui;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Font;
+import java.awt.AWTEvent;
+import java.awt.Toolkit;
+import java.awt.event.AWTEventListener;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -16,6 +19,8 @@ import javax.swing.JPanel;
 import gui.paneles.boveda.PanelBoveda;
 import gui.paneles.generador.PanelAjusteSeguridad;
 import gui.paneles.generador.PanelGenerador;
+
+import hilos.HiloInactividad;
 
 // Ventana principal de la aplicación (se abre tras desbloquear en VentanaLogin).
 // Solo se encarga de la estructura: menú, cabecera y navegación entre paneles.
@@ -31,6 +36,8 @@ public class VentanaPrincipal extends JFrame {
 	private CardLayout cardLayout;
 	private JPanel panelCenterContainer;
 	private PanelAjusteSeguridad panelBottom;
+	private HiloInactividad hiloInactividad;
+	private AWTEventListener listenerActividad;
 
 	public VentanaPrincipal() {
 
@@ -56,6 +63,14 @@ public class VentanaPrincipal extends JFrame {
 
 		// Vista inicial al entrar
 		activarVistaGenerador();
+		// Hilo que vuelve al login tras 2 minutos sin actividad
+		hiloInactividad = new HiloInactividad(this, 2 * 60 * 1000);
+		hiloInactividad.start();
+
+		// Cualquier tecla o movimiento de ratón "reinicia" el contador
+		listenerActividad = e -> hiloInactividad.registrarActividad();
+		Toolkit.getDefaultToolkit().addAWTEventListener(listenerActividad,
+				AWTEvent.KEY_EVENT_MASK | AWTEvent.MOUSE_EVENT_MASK | AWTEvent.MOUSE_MOTION_EVENT_MASK);
 	}
 
 	// Menú superior horizontal con opciones desplegables en cada objeto
@@ -109,5 +124,12 @@ public class VentanaPrincipal extends JFrame {
 	private void activarVistaBoveda() {
 		cardLayout.show(panelCenterContainer, VISTA_BOVEDA);
 		panelBottom.setVisible(false);
+	}
+	public void bloquear() {
+		hiloInactividad.detener();
+		// El listener es global a toda la aplicación: hay que quitarlo o seguiría activo
+		Toolkit.getDefaultToolkit().removeAWTEventListener(listenerActividad);
+		new VentanaLogin().setVisible(true);
+		dispose();
 	}
 }
