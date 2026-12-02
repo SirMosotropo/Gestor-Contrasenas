@@ -4,9 +4,12 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.FlowLayout;
+import java.awt.Toolkit;
+import java.awt.datatransfer.StringSelection;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
@@ -14,13 +17,13 @@ import javax.swing.JTextField;
 import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableCellRenderer;
 
+import bd.GestorBD;
 import domain.Contrasena;
 import domain.SeguridadContrasena;
 import gui.modelos.GestorContrasenaTableModel;
 
 // Bóveda de contraseñas: buscador, tabla y acciones sobre la fila seleccionada
 public class PanelBoveda extends JPanel {
-	// Declaramos serialVersionUID para evitar el aviso de interfaz Serializable
 	private static final long serialVersionUID = 1L;
 
 	private JTextField txtBuscar;
@@ -37,7 +40,8 @@ public class PanelBoveda extends JPanel {
 
 		// Barra superior de la bóveda (Buscador)
 		JPanel panelAccionesBovedaTop = new JPanel(new BorderLayout(5, 0));
-		txtBuscar = new JTextField(" Buscar en la bóveda...");
+		txtBuscar = new JTextField();
+		txtBuscar.setToolTipText("Buscar por servicio o usuario");
 		btnBuscar = new JButton("Buscar");
 		panelAccionesBovedaTop.add(txtBuscar, BorderLayout.CENTER);
 		panelAccionesBovedaTop.add(btnBuscar, BorderLayout.EAST);
@@ -47,10 +51,7 @@ public class PanelBoveda extends JPanel {
 		modeloTabla = new GestorContrasenaTableModel();
 		tablaBoveda = new JTable(modeloTabla);
 		add(new JScrollPane(tablaBoveda), BorderLayout.CENTER);
-		
-		//Renderer
 		configurarRenderersTabla(tablaBoveda);
-		
 
 		// Barra inferior de la bóveda (Acciones sobre la fila seleccionada)
 		JPanel panelAccionesBovedaBottom = new JPanel(new FlowLayout(FlowLayout.RIGHT));
@@ -61,44 +62,89 @@ public class PanelBoveda extends JPanel {
 		panelAccionesBovedaBottom.add(btnCopiarPass);
 		panelAccionesBovedaBottom.add(btnVerPass);
 		add(panelAccionesBovedaBottom, BorderLayout.SOUTH);
+
+		// ---- Listeners ----
+		btnBuscar.addActionListener(e -> buscar());
+		txtBuscar.addActionListener(e -> buscar()); // también al pulsar Enter
+
+		btnCopiarUser.addActionListener(e -> {
+			Contrasena c = getSeleccionada();
+			if (c != null) copiarAlPortapapeles(c.getUsuario());
+		});
+
+		btnCopiarPass.addActionListener(e -> {
+			Contrasena c = getSeleccionada();
+			if (c != null) copiarAlPortapapeles(c.getPassword());
+		});
+
+		btnVerPass.addActionListener(e -> {
+			boolean mostrar = btnVerPass.getText().contains("Mostrar");
+			modeloTabla.setMostrarPasswords(mostrar);
+			btnVerPass.setText(mostrar ? "👁 Ocultar Contraseña" : "👁 Mostrar Contraseña");
+		});
+
+		// Cargamos los datos guardados al crear el panel
+		recargarDatos();
 	}
-	//Renderer aun no funcional
+
+	// Vuelve a leer todas las contraseñas de la BD (llámalo tras insertar/borrar)
+	public void recargarDatos() {
+		modeloTabla.setDatos(GestorBD.obtenerContrasenas());
+	}
+
+	private void buscar() {
+		String texto = txtBuscar.getText().trim();
+		if (texto.isEmpty()) {
+			recargarDatos();
+		} else {
+			modeloTabla.setDatos(GestorBD.buscarContrasenas(texto));
+		}
+	}
+
+	// Devuelve la Contrasena de la fila seleccionada, o null si no hay ninguna
+	private Contrasena getSeleccionada() {
+		int fila = tablaBoveda.getSelectedRow();
+		if (fila == -1) {
+			JOptionPane.showMessageDialog(this, "Selecciona primero una fila de la tabla.");
+			return null;
+		}
+		return modeloTabla.getContrasenaEn(tablaBoveda.convertRowIndexToModel(fila));
+	}
+
+	private void copiarAlPortapapeles(String texto) {
+		Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(texto), null);
+	}
+
+	// Colorea la columna de contraseña según su nivel de seguridad
 	private void configurarRenderersTabla(JTable tablaBoveda) {
-	    DefaultTableCellRenderer renderer = new DefaultTableCellRenderer() {
-	        private static final long serialVersionUID = 1L;
+		DefaultTableCellRenderer renderer = new DefaultTableCellRenderer() {
+			private static final long serialVersionUID = 1L;
 
-	        @Override
-	        public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected,
-	                boolean hasFocus, int row, int column) {
-	            super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+			@Override
+			public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected,
+					boolean hasFocus, int row, int column) {
+				super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+				setHorizontalAlignment(SwingConstants.LEFT);
 
-	            setIcon(null);
-	            setHorizontalAlignment(SwingConstants.LEFT);
-
-	            if (!isSelected) {
-	                int modelRow = table.convertRowIndexToModel(row);
-	                Object valorColumna = table.getModel().getValueAt(modelRow, 2); 
-
-	                if (valorColumna instanceof Contrasena) {
-	                    Contrasena contrasena = (Contrasena) valorColumna;
-
-	                   /*  if (contrasena.getSeguridadContrasena() != null) {
-	                        switch (contrasena.getSeguridadContrasena()) {
-	                            case SeguridadContrasena.DEBIL:setForeground(Color.RED);break;
-	                            case SeguridadContrasena.MEDIA:setForeground(Color.YELLOW); break;
-	                            case SeguridadContrasena.FUERTE:setForeground(new Color(0, 153, 0)); break;
-	                            default: setForeground(table.getForeground()); break;
-	                        }
-	                    } else {
-	                        setForeground(table.getForeground());
-	                    }*/
-	                } else {
-	                    setForeground(table.getForeground());
-	                }
-	            }
-	            return this;
-	        }
-	    };
-	    tablaBoveda.setDefaultRenderer(Object.class, renderer);
+				if (!isSelected) {
+					setForeground(table.getForeground());
+					if (column == 2) {
+						int modelRow = table.convertRowIndexToModel(row);
+						Contrasena c = modeloTabla.getContrasenaEn(modelRow);
+						SeguridadContrasena seg = c.getSeguridad();
+						if (seg != null) {
+							switch (seg) {
+							case DEBIL:  setForeground(Color.RED); break;
+							case MEDIA:  setForeground(new Color(204, 153, 0)); break; // amarillo oscuro, se lee mejor
+							case FUERTE: setForeground(new Color(0, 153, 0)); break;
+							}
+						}
+					}
+				}
+				return this;
+			}
+		};
+		tablaBoveda.setDefaultRenderer(Object.class, renderer);
+		tablaBoveda.setDefaultRenderer(String.class, renderer); // el modelo devuelve String.class
 	}
 }
