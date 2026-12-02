@@ -1,15 +1,31 @@
-
-.metadata/
-.recommenders/
-
-# Archivos de compilacion de Java (Binarios)
+# ===== Compilados =====
 bin/
 *.class
+module-info.class
 
-# Archivos temporales y registros
-*.log
-.tmp/
+# ===== Eclipse =====
+.metadata/
+.settings/
+.classpath
+.project
+.recommenders/
+.loadpath
+.factorypath
+*.launch
+.externalToolBuilders/
+RemoteSystemsTempFiles/
 
-# Archivos del sistema operativo
-.DS_Store
+# ===== Base de datos local (si usáis un archivo .db) =====
+*.db
+*.sqlite
+
+# ===== Sistema operativo =====
 Thumbs.db
+desktop.ini
+.DS_Store
+
+# ===== Logs y temporales =====
+*.log
+*.tmp
+*.bak
+*~
