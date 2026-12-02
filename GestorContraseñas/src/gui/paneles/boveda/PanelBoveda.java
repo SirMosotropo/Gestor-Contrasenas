@@ -33,6 +33,7 @@ public class PanelBoveda extends JPanel {
 	private JButton btnCopiarUser;
 	private JButton btnCopiarPass;
 	private JButton btnVerPass;
+	private JButton btnEliminar;
 
 	public PanelBoveda() {
 		super(new BorderLayout(10, 10));
@@ -58,6 +59,8 @@ public class PanelBoveda extends JPanel {
 		btnCopiarUser = new JButton("📋 Copiar Usuario");
 		btnCopiarPass = new JButton("🔑 Copiar Contraseña");
 		btnVerPass = new JButton("👁 Mostrar Contraseña");
+		btnEliminar = new JButton("🗑 Eliminar");
+		panelAccionesBovedaBottom.add(btnEliminar);
 		panelAccionesBovedaBottom.add(btnCopiarUser);
 		panelAccionesBovedaBottom.add(btnCopiarPass);
 		panelAccionesBovedaBottom.add(btnVerPass);
@@ -83,6 +86,8 @@ public class PanelBoveda extends JPanel {
 			btnVerPass.setText(mostrar ? "👁 Ocultar Contraseña" : "👁 Mostrar Contraseña");
 		});
 
+		btnEliminar.addActionListener(e -> eliminarSeleccionada());
+
 		// Cargamos los datos guardados al crear el panel
 		recargarDatos();
 	}
@@ -98,6 +103,26 @@ public class PanelBoveda extends JPanel {
 			recargarDatos();
 		} else {
 			modeloTabla.setDatos(GestorBD.buscarContrasenas(texto));
+		}
+	}
+
+	// Borra de la BD la contraseña seleccionada, pidiendo confirmación antes
+	private void eliminarSeleccionada() {
+		Contrasena c = getSeleccionada();
+		if (c == null) return; // no hay fila seleccionada (ya se ha avisado)
+
+		int respuesta = JOptionPane.showConfirmDialog(this,
+				"¿Seguro que quieres eliminar la contraseña de\n" + c.getServicio() + " (" + c.getUsuario() + ")?\n"
+						+ "Esta acción no se puede deshacer.",
+				"Confirmar eliminación", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+
+		if (respuesta != JOptionPane.YES_OPTION) return;
+
+		if (GestorBD.eliminarContrasena(c.getId())) {
+			buscar(); // recarga la tabla respetando el texto del buscador (si lo hay)
+		} else {
+			JOptionPane.showMessageDialog(this, "No se ha podido eliminar la contraseña.",
+					"Error", JOptionPane.ERROR_MESSAGE);
 		}
 	}
 

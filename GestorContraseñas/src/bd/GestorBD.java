@@ -13,7 +13,7 @@ import domain.Contrasena;
 import domain.SeguridadContrasena;
 
 // Gestiona la base de datos SQLite de la aplicación.
-// Operaciones CRUD: Crear (insertar), Leer (obtener/buscar), Actualizar y Borrar.
+// Operaciones: Crear (insertar), Leer (obtener/buscar) y Borrar (eliminar).
 public class GestorBD {
 
 	// Ruta del fichero de la base de datos. Si no existe, SQLite lo crea solo
@@ -111,26 +111,8 @@ public class GestorBD {
 		return lista;
 	}
 
-	// ---------- ACTUALIZAR ----------
-	// Modifica una contraseña ya guardada (se identifica por su id)
-	public static boolean actualizarContrasena(Contrasena c) {
-		String sql = "UPDATE contrasenas SET servicio = ?, usuario = ?, password = ?, seguridad = ? WHERE id = ?";
-
-		try (Connection conn = conectar();
-				PreparedStatement pstmt = conn.prepareStatement(sql)) {
-			pstmt.setString(1, c.getServicio());
-			pstmt.setString(2, c.getUsuario());
-			pstmt.setString(3, c.getPassword());
-			pstmt.setString(4, c.getSeguridad() == null ? null : c.getSeguridad().name());
-			pstmt.setInt(5, c.getId());
-			return pstmt.executeUpdate() > 0;
-		} catch (SQLException e) {
-			System.err.println("Error al actualizar la contraseña: " + e.getMessage());
-			return false;
-		}
-	}
-
 	// ---------- BORRAR ----------
+	// Elimina la contraseña con ese id. Devuelve true si se ha borrado alguna fila.
 	public static boolean eliminarContrasena(int id) {
 		String sql = "DELETE FROM contrasenas WHERE id = ?";
 
