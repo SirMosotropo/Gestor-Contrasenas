@@ -36,6 +36,7 @@ public class VentanaPrincipal extends JFrame {
 	private CardLayout cardLayout;
 	private JPanel panelCenterContainer;
 	private PanelAjusteSeguridad panelBottom;
+	private PanelBoveda panelBoveda; // guardamos la referencia para poder recargarla
 	private HiloInactividad hiloInactividad;
 	private AWTEventListener listenerActividad;
 
@@ -54,7 +55,8 @@ public class VentanaPrincipal extends JFrame {
 		cardLayout = new CardLayout();
 		panelCenterContainer = new JPanel(cardLayout);
 		panelCenterContainer.add(new PanelGenerador(), VISTA_GENERADOR);
-		panelCenterContainer.add(new PanelBoveda(), VISTA_BOVEDA);
+		panelBoveda = new PanelBoveda();
+		panelCenterContainer.add(panelBoveda, VISTA_BOVEDA);
 		add(panelCenterContainer, BorderLayout.CENTER);
 
 		// Panel inferior de ajuste de seguridad global
@@ -122,6 +124,7 @@ public class VentanaPrincipal extends JFrame {
 	}
 
 	private void activarVistaBoveda() {
+		panelBoveda.recargarDatos(); // así aparecen las contraseñas recién guardadas
 		cardLayout.show(panelCenterContainer, VISTA_BOVEDA);
 		panelBottom.setVisible(false);
 	}

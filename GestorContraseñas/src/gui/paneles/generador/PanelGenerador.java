@@ -7,12 +7,17 @@ import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JProgressBar;
 import javax.swing.JSpinner;
 import javax.swing.JTextField;
 import javax.swing.SpinnerNumberModel;
+
+import bd.GestorBD;
+import domain.Contrasena;
+import domain.SeguridadContrasena;
 
 // Formulario de generación y creación de contraseñas
 public class PanelGenerador extends JPanel {
@@ -78,5 +83,41 @@ public class PanelGenerador extends JPanel {
 		btnGuardarContrasena = new JButton("Guardar en Bóveda");
 		panelBotonGenerar.add(btnGuardarContrasena);
 		add(panelBotonGenerar, BorderLayout.SOUTH);
+
+		btnGuardarContrasena.addActionListener(e -> guardarEnBoveda());
+	}
+
+	// Recoge los datos del formulario y los guarda en la base de datos
+	private void guardarEnBoveda() {
+		String servicio = txtSitio.getText().trim();
+		String usuario = txtUsuario.getText().trim();
+		String password = new String(txtPasswordGenerada.getPassword()); // JPasswordField devuelve char[]
+
+		// 1) Comprobamos que no falte nada (en la BD son NOT NULL)
+		if (servicio.isEmpty() || usuario.isEmpty() || password.isEmpty()) {
+			JOptionPane.showMessageDialog(this, "Rellena el servicio, el usuario y la contraseña.",
+					"Faltan datos", JOptionPane.WARNING_MESSAGE);
+			return;
+		}
+
+		// 2) Creamos el objeto (sin id: se lo pondrá la BD) y lo guardamos
+		Contrasena nueva = new Contrasena(servicio, usuario, password, calcularSeguridad());
+
+		if (GestorBD.insertarContrasena(nueva)) {
+			JOptionPane.showMessageDialog(this, "Contraseña guardada en la bóveda.");
+		} else {
+			// El fallo más habitual es la restricción UNIQUE(servicio, usuario)
+			JOptionPane.showMessageDialog(this,
+					"No se ha podido guardar.\n¿Ya existe una contraseña para ese servicio y usuario?",
+					"Error", JOptionPane.ERROR_MESSAGE);
+		}
+	}
+
+	// Traduce el valor de la barra (0-100) a DEBIL / MEDIA / FUERTE
+	private SeguridadContrasena calcularSeguridad() {
+		int valor = barraSeguridad.getValue();
+		if (valor < 40) return SeguridadContrasena.DEBIL;
+		if (valor < 70) return SeguridadContrasena.MEDIA;
+		return SeguridadContrasena.FUERTE;
 	}
 }

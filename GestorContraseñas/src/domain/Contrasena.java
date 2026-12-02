@@ -62,7 +62,8 @@ public class Contrasena {
 
 	@Override
 	public String toString() {
-		return "Contrasena [id=" + id + ", servicio=" + servicio + ", usuario=" + usuario + ", password=" + password
+		// No incluimos la contraseña: si se imprime el objeto en consola, no se filtra
+		return "Contrasena [id=" + id + ", servicio=" + servicio + ", usuario=" + usuario
 				+ ", seguridad=" + seguridad + "]";
 	}
 
