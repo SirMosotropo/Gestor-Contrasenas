@@ -1,1 +1,16 @@
+# Compilados
 /bin/
+*.class
+
+# Workspace de Eclipse (personal de cada uno)
+/.metadata/
+
+# Base de datos local con las contraseñas
+*.db
+
+# Evita que src vuelva a subirse como otro proyecto
+/src/.project
+/src/.classpath
+/src/.settings/
+/src/bin/
+/src/src/

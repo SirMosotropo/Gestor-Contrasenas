@@ -1,2 +1,0 @@
-# JaVault
-Repositorio sin descripción.
