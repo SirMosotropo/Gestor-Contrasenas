@@ -25,7 +25,7 @@ public class GestorBD {
 		return DriverManager.getConnection(DB_URL);
 	}
 
-	// Crea la tabla si no existe. Hay que llamarlo UNA vez al arrancar el programa.
+	// Crea las tablas si no existen. Hay que llamarlo UNA vez al arrancar el programa.
 	public static void inicializarBD() {
 		String sql = "CREATE TABLE IF NOT EXISTS contrasenas ("
 				+ " id        INTEGER PRIMARY KEY AUTOINCREMENT," // número único automático
@@ -35,17 +35,48 @@ public class GestorBD {
 				+ " seguridad TEXT,"                               // DEBIL/MEDIA/FUERTE (opcional)
 				+ " UNIQUE(servicio, usuario)"                     // no repetir la misma cuenta
 				+ ");";
+		// Tabla con una única fila (id = 1): el hash de la contraseña maestra
+		String sqlMaestra = "CREATE TABLE IF NOT EXISTS maestra ("
+				+ " id   INTEGER PRIMARY KEY CHECK (id = 1),"
+				+ " hash TEXT NOT NULL"
+				+ ");";
 
 		try (Connection conn = conectar();
 				Statement stmt = conn.createStatement()) {
 			stmt.execute(sql);
+			stmt.execute(sqlMaestra);
 			System.out.println("Base de datos inicializada correctamente.");
 		} catch (SQLException e) {
 			System.err.println("Error al inicializar la base de datos: " + e.getMessage());
 		}
 	}
 
-	// ---------- CREAR ----------
+	// ---------- CONTRASEÑA MAESTRA ----------
+	// Devuelve el hash guardado, o null si todavía no se ha creado la contraseña maestra.
+	// Lanza la excepción para no confundir un error de la BD con "es la primera vez".
+	public static String obtenerHashMaestra() throws SQLException {
+		try (Connection conn = conectar();
+				Statement stmt = conn.createStatement();
+				ResultSet rs = stmt.executeQuery("SELECT hash FROM maestra WHERE id = 1")) {
+			return rs.next() ? rs.getString("hash") : null;
+		}
+	}
+
+	// Guarda el hash la primera vez. Si ya hay uno, el INSERT falla y no se sobrescribe.
+	public static boolean guardarHashMaestra(String hash) {
+		String sql = "INSERT INTO maestra(id, hash) VALUES(1, ?)";
+
+		try (Connection conn = conectar();
+				PreparedStatement pstmt = conn.prepareStatement(sql)) {
+			pstmt.setString(1, hash);
+			return pstmt.executeUpdate() == 1;
+		} catch (SQLException e) {
+			System.err.println("Error al guardar la contraseña maestra: " + e.getMessage());
+			return false;
+		}
+	}
+	
+	// ---------- CREAR CONTRASEÑA----------
 	// Guarda una contraseña nueva. Devuelve true si se ha guardado.
 	public static boolean insertarContrasena(Contrasena c) {
 		String sql = "INSERT INTO contrasenas(servicio, usuario, password, seguridad) VALUES(?, ?, ?, ?)";
